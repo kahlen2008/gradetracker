@@ -1,0 +1,60 @@
+{
+  "students": [
+    { "id": "S001", "name": "Aisha Tan", "email": "aisha.tan@example.com" },
+    { "id": "S002", "name": "Ben Lim", "email": "ben.lim@example.com" },
+    { "id": "S003", "name": "Chloe Ng", "email": "chloe.ng@example.com" },
+    { "id": "S004", "name": "Daniel Wong", "email": "daniel.wong@example.com" },
+    { "id": "S005", "name": "Emma Lee", "email": "emma.lee@example.com" },
+    { "id": "S006", "name": "Farhan Ali", "email": "farhan.ali@example.com" },
+    { "id": "S007", "name": "Grace Park", "email": "grace.park@example.com" },
+    { "id": "S008", "name": "Hiro Tanaka", "email": "hiro.tanaka@example.com" }
+  ],
+  "courses": [
+    {
+      "code": "CS305",
+      "name": "Web Programming",
+      "credits": 3,
+      "assessments": [
+        { "id": "hw", "name": "Homework", "weight": 30 },
+        { "id": "midterm", "name": "Midterm", "weight": 30 },
+        { "id": "final", "name": "Final", "weight": 40 }
+      ]
+    },
+    {
+      "code": "CS202",
+      "name": "Data Structures",
+      "credits": 3,
+      "assessments": [
+        { "id": "labs", "name": "Labs", "weight": 20 },
+        { "id": "quizzes", "name": "Quizzes", "weight": 20 },
+        { "id": "midterm", "name": "Midterm", "weight": 25 },
+        { "id": "final", "name": "Final", "weight": 35 }
+      ]
+    },
+    {
+      "code": "MATH201",
+      "name": "Linear Algebra",
+      "credits": 3,
+      "assessments": [
+        { "id": "midterm", "name": "Midterm", "weight": 50 },
+        { "id": "final", "name": "Final", "weight": 50 }
+      ]
+    }
+  ],
+  "enrollments": [
+    { "courseCode": "CS305", "studentId": "S001", "scores": { "hw": 95, "midterm": 88, "final": 92 } },
+    { "courseCode": "CS305", "studentId": "S002", "scores": { "hw": 78, "midterm": 85, "final": 80 } },
+    { "courseCode": "CS305", "studentId": "S003", "scores": { "hw": 72, "midterm": 68, "final": 75 } },
+    { "courseCode": "CS305", "studentId": "S004", "scores": { "hw": 60, "midterm": 65, "final": 58 } },
+    { "courseCode": "CS305", "studentId": "S005", "scores": { "hw": 45, "midterm": 52, "final": 60 } },
+    { "courseCode": "CS305", "studentId": "S006", "scores": { "hw": 88, "midterm": 91 } },
+    { "courseCode": "CS202", "studentId": "S001", "scores": { "labs": 98, "quizzes": 90, "midterm": 85 } },
+    { "courseCode": "CS202", "studentId": "S003", "scores": { "labs": 80, "quizzes": 74, "midterm": 70 } },
+    { "courseCode": "CS202", "studentId": "S007", "scores": { "labs": 92, "quizzes": 88, "midterm": 94 } },
+    { "courseCode": "CS202", "studentId": "S008", "scores": { "labs": 70, "quizzes": 55, "midterm": 61 } },
+    { "courseCode": "MATH201", "studentId": "S002", "scores": { "midterm": 83 } },
+    { "courseCode": "MATH201", "studentId": "S005", "scores": { "midterm": 71 } },
+    { "courseCode": "MATH201", "studentId": "S007", "scores": { "midterm": 96 } },
+    { "courseCode": "MATH201", "studentId": "S008", "scores": {} }
+  ]
+}
