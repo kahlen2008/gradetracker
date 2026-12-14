@@ -35,7 +35,7 @@ jobs:
         env:
           # The Render URL. To change it without editing this file, set a repository
           # variable named API_URL (Settings -> Secrets and variables -> Actions -> Variables).
-          VITE_API_URL: ${{ vars.API_URL || 'https://gradetracker-api.onrender.com' }}
+          VITE_API_URL: ${{ vars.API_URL || 'https://gradetracker-api-cqp0.onrender.com' }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: client/dist

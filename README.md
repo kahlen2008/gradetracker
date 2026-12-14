@@ -4,7 +4,7 @@ A web app for tracking students' grades: courses with weighted assessments, scor
 averages and letter grades calculated automatically, and class statistics.
 
 - **Live app:** https://kahlen2008.github.io/gradetracker/
-- **Live API:** https://gradetracker-api.onrender.com/api/health
+- **Live API:** https://gradetracker-api-cqp0.onrender.com/api/health
 
 > The API runs on Render's free plan, which puts the server to sleep after about 15 minutes
 > without visitors. The first visit after that takes up to a minute while it wakes up; the app
