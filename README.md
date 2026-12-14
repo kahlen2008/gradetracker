@@ -3,7 +3,18 @@
 A web app for tracking students' grades: courses with weighted assessments, scores per student,
 averages and letter grades calculated automatically, and class statistics.
 
-- **client/**: React + Vite frontend (coming next)
+- **Live app:** https://kahlen2008.github.io/gradetracker/
+- **Live API:** https://gradetracker-api.onrender.com/api/health
+
+> The API runs on Render's free plan, which puts the server to sleep after about 15 minutes
+> without visitors. The first visit after that takes up to a minute while it wakes up; the app
+> shows a "waking up" message meanwhile. After that it is fast.
+
+```
+React app (GitHub Pages)  →  Express API (Render)  →  Neon Postgres
+```
+
+- **client/**: React + Vite frontend (React Router with HashRouter)
 - **server/**: Express REST API
 
 ## Running the API locally
@@ -17,6 +28,26 @@ npm test               # unit tests for the grade maths + API tests
 ```
 
 The API runs on `http://localhost:3000`. `POST /api/reset` puts the sample data back.
+
+## Running the app locally
+
+With the API running (above), in a second terminal:
+
+```bash
+cd client
+npm install
+npm run dev            # http://localhost:5173
+```
+
+The app calls `VITE_API_URL` (default `http://localhost:3000`).
+
+## Deployment
+
+- **API on Render:** `render.yaml` is a Render Blueprint (Render dashboard → New → Blueprint →
+  this repo). It asks for `DATABASE_URL` (the Neon connection string) and sets
+  `ALLOWED_ORIGINS` to the GitHub Pages site. Every push to `main` redeploys.
+- **App on GitHub Pages:** `.github/workflows/pages.yml` builds `client/` with `VITE_API_URL`
+  pointing at Render and publishes it on every push to `main` that changes the client.
 
 ## Where the data is stored
 

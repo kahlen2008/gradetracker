@@ -1,0 +1,20 @@
+# Render Blueprint: Render reads this file to create the API service.
+# Render dashboard -> New -> Blueprint -> pick this repo.
+services:
+  - type: web
+    name: gradetracker-api
+    runtime: node
+    plan: free
+    region: singapore          # same region as the Neon database
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      # Neon connection string. sync: false = Render asks for it when the
+      # Blueprint is created; it is never stored in this repo.
+      - key: DATABASE_URL
+        sync: false
+      # Only the GitHub Pages site may call the API from a browser
+      - key: ALLOWED_ORIGINS
+        value: https://kahlen2008.github.io

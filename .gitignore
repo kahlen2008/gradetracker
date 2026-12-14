@@ -5,3 +5,6 @@ node_modules/
 server/data/data.json
 server/data/data.json.tmp
 .neon
+
+# Vite build output
+client/dist/
