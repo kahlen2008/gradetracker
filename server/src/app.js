@@ -4,6 +4,7 @@ const express = require('express');
 const cors = require('cors');
 const studentsRouter = require('./routes/students');
 const coursesRouter = require('./routes/courses');
+const gradesRouter = require('./routes/grades');
 
 // Logs method + url + status + response time for every request (from my week 15_1 API)
 function logger(req, res, next) {
@@ -38,6 +39,7 @@ function createApp({ store, allowedOrigins = [], log = true }) {
 
   app.use('/api/students', studentsRouter(store));
   app.use('/api/courses', coursesRouter(store));
+  app.use('/api', gradesRouter(store));
 
   // Puts the sample data back (the app's "Reset demo data" button)
   app.post('/api/reset', async (req, res) => {
@@ -46,7 +48,7 @@ function createApp({ store, allowedOrigins = [], log = true }) {
   });
 
   app.get('/', (req, res) => {
-    res.json({ name: 'GradeTracker API', health: '/api/health', try: ['/api/students', '/api/courses'] });
+    res.json({ name: 'GradeTracker API', health: '/api/health', try: ['/api/students', '/api/courses', '/api/courses/CS305/grades', '/api/students/S001/grades'] });
   });
 
   // No route matched

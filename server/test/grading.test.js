@@ -1,7 +1,7 @@
 // Unit tests for the grade calculations. Run with: npm test
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { weightedAverage, letterGrade, studentResult, classStats } = require('../src/grading');
+const { weightedAverage, letterGrade, studentResult, classStats, overallAverage } = require('../src/grading');
 
 const ASSESSMENTS = [
   { id: 'hw', name: 'Homework', weight: 30 },
@@ -74,4 +74,14 @@ test('class stats for an empty class', () => {
     students: 0, graded: 0, average: null, highest: null, lowest: null,
     distribution: { A: 0, B: 0, C: 0, D: 0, F: 0 },
   });
+});
+
+test('overall average is weighted by credits and skips ungraded courses', () => {
+  const r = overallAverage([
+    { credits: 3, average: 90 },
+    { credits: 1, average: 70 },
+    { credits: 2, average: null },
+  ]);
+  assert.deepEqual(r, { average: 85, letter: 'B', credits: 4 });
+  assert.deepEqual(overallAverage([]), { average: null, letter: null, credits: 0 });
 });

@@ -54,6 +54,11 @@ D 60+, F below 60, based on the average rounded to one decimal.
 | `POST /api/courses` | add a course: `code`, `name`, `credits` required; `assessments` optional |
 | `PATCH /api/courses/:code` | change name, credits or assessments |
 | `DELETE /api/courses/:code` | delete a course and its grades |
+| `GET /api/courses/:code/grades` | everyone in the course with scores, average, letter and % graded, plus class stats |
+| `GET /api/courses/:code/stats` | class average, highest, lowest and letter distribution |
+| `PUT /api/courses/:code/grades/:studentId` | set a student's scores, e.g. `{ "scores": { "hw": 95, "midterm": null } }`; adds them to the course if needed (`201`) |
+| `DELETE /api/courses/:code/grades/:studentId` | take a student out of a course |
+| `GET /api/students/:id/grades` | a student's report card: every course, plus an overall average weighted by credits |
 | `POST /api/reset` | restore the sample data |
 
 Errors come back as JSON with the right status code: `400` (with a list of `errors`), `404`,

@@ -88,6 +88,77 @@ for (const kind of STORES) {
       assert.equal(other.headers.get('access-control-allow-origin'), null);
     });
 
+    test('course grade table with results and class stats', async () => {
+      const r = await api('GET', '/api/courses/cs305/grades');
+      assert.equal(r.status, 200);
+      assert.equal(r.body.course.code, 'CS305');
+      const aisha = r.body.students.find((s) => s.studentId === 'S001');
+      assert.deepEqual(aisha, {
+        studentId: 'S001', name: 'Aisha Tan', email: 'aisha.tan@example.com',
+        scores: { hw: 95, midterm: 88, final: 92 }, average: 91.7, letter: 'A', gradedWeight: 100,
+      });
+      // Farhan has no final yet: only homework and midterm count
+      const farhan = r.body.students.find((s) => s.studentId === 'S006');
+      assert.equal(farhan.average, 89.5);
+      assert.equal(farhan.gradedWeight, 60);
+      assert.equal(r.body.stats.students, 6);
+      assert.equal(r.body.stats.highest, 91.7);
+      assert.equal(r.body.stats.lowest, 53.1);
+      assert.deepEqual(r.body.stats.distribution, { A: 1, B: 2, C: 1, D: 1, F: 1 });
+
+      assert.equal((await api('GET', '/api/courses/CS000/grades')).status, 404);
+    });
+
+    test('class stats leave out students with nothing graded', async () => {
+      const r = await api('GET', '/api/courses/MATH201/stats');
+      assert.equal(r.status, 200);
+      assert.equal(r.body.students, 4);
+      assert.equal(r.body.graded, 3); // Hiro (S008) has no scores yet
+    });
+
+    test('set scores: updates, enrolls, validates', async () => {
+      const update = await api('PUT', '/api/courses/MATH201/grades/s008', { scores: { midterm: 70, final: 90 } });
+      assert.equal(update.status, 200);
+      assert.equal(update.body.average, 80);
+      assert.equal(update.body.letter, 'B');
+
+      const enroll = await api('PUT', '/api/courses/CS305/grades/S007', { scores: { hw: 100 } });
+      assert.equal(enroll.status, 201);
+      assert.equal(enroll.headers.get('location'), '/api/courses/CS305/grades/S007');
+      assert.equal(enroll.body.gradedWeight, 30);
+      assert.ok((await savedData()).enrollments.some((e) => e.courseCode === 'CS305' && e.studentId === 'S007'));
+
+      // null removes a score
+      const cleared = await api('PUT', '/api/courses/CS305/grades/S007', { scores: { hw: null } });
+      assert.equal(cleared.status, 200);
+      assert.deepEqual(cleared.body.scores, {});
+      assert.equal(cleared.body.average, null);
+
+      const bad = await api('PUT', '/api/courses/CS305/grades/S007', { scores: { quiz: 5, hw: 101 } });
+      assert.equal(bad.status, 400);
+      assert.deepEqual(bad.body.errors, [
+        'quiz is not an assessment in this course (use: hw, midterm, final)',
+        'hw must be a number from 0 to 100 (or null for no score)',
+      ]);
+      assert.equal((await api('PUT', '/api/courses/CS305/grades/S007')).status, 400);
+      assert.equal((await api('PUT', '/api/courses/CS305/grades/S999', { scores: {} })).status, 404);
+      assert.equal((await api('PUT', '/api/courses/CS000/grades/S007', { scores: {} })).status, 404);
+    });
+
+    test('remove a student from a course', async () => {
+      assert.equal((await api('DELETE', '/api/courses/CS305/grades/S007')).status, 204);
+      assert.ok(!(await savedData()).enrollments.some((e) => e.courseCode === 'CS305' && e.studentId === 'S007'));
+      assert.equal((await api('DELETE', '/api/courses/CS305/grades/S007')).status, 404);
+    });
+
+    test("a student's report card across courses", async () => {
+      const r = await api('GET', '/api/students/S001/grades');
+      assert.equal(r.status, 200);
+      assert.deepEqual(r.body.courses.map((c) => [c.code, c.average, c.letter]), [['CS305', 91.7, 'A'], ['CS202', 90.5, 'A']]);
+      assert.deepEqual(r.body.overall, { average: 91.1, letter: 'A', credits: 6 });
+      assert.equal((await api('GET', '/api/students/S999/grades')).status, 404);
+    });
+
     test('list, search and get students', async () => {
       const all = await api('GET', '/api/students');
       assert.equal(all.status, 200);

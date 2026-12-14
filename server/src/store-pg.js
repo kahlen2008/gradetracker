@@ -194,6 +194,32 @@ async function createPgStore({ connectionString, schema = 'public' }) {
       return (await pool.query(`DELETE FROM ${T.courses} WHERE code = upper($1)`, [code])).rowCount > 0;
     },
 
+    // ----- enrollments: a student in a course, with their scores -----
+    async listEnrollments({ courseCode, studentId } = {}) {
+      const { rows } = await pool.query(
+        `SELECT * FROM ${T.enrollments}
+         WHERE ($1::text IS NULL OR course_code = $1) AND ($2::text IS NULL OR student_id = $2)
+         ORDER BY seq`,
+        [courseCode ?? null, studentId ?? null]);
+      return rows.map(toEnrollment);
+    },
+    // Adds the student to the course if they aren't in it yet, then replaces their scores.
+    // Returns { enrollment, created }. courseCode and studentId must already exist.
+    async setScores(courseCode, studentId, scores) {
+      // xmax = 0 is Postgres's way of saying "this row was inserted, not updated"
+      const r = await one(
+        `INSERT INTO ${T.enrollments} (course_code, student_id, scores) VALUES ($1, $2, $3)
+         ON CONFLICT (course_code, student_id) DO UPDATE SET scores = EXCLUDED.scores
+         RETURNING *, (xmax = 0) AS created`,
+        [courseCode, studentId, JSON.stringify(scores)]);
+      return { enrollment: toEnrollment(r), created: r.created };
+    },
+    // Takes the student out of the course (and deletes their scores in it)
+    async deleteEnrollment(courseCode, studentId) {
+      const r = await pool.query(`DELETE FROM ${T.enrollments} WHERE course_code = $1 AND student_id = $2`, [courseCode, studentId]);
+      return r.rowCount > 0;
+    },
+
     // ----- counts, used by the course/student lists -----
     async countEnrollments({ courseCode, studentId } = {}) {
       const r = await one(

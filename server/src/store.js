@@ -131,7 +131,33 @@ async function createJsonStore(file) {
       return true;
     },
 
-    // ----- counts, used by the health route and course/student lists -----
+    // ----- enrollments: a student in a course, with their scores -----
+    async listEnrollments({ courseCode, studentId } = {}) {
+      return copy(data.enrollments.filter((e) => (!courseCode || e.courseCode === courseCode) && (!studentId || e.studentId === studentId)));
+    },
+    // Adds the student to the course if they aren't in it yet, then replaces their scores.
+    // Returns { enrollment, created }. courseCode and studentId must already exist.
+    async setScores(courseCode, studentId, scores) {
+      let e = data.enrollments.find((x) => x.courseCode === courseCode && x.studentId === studentId);
+      const created = !e;
+      if (created) {
+        e = { courseCode, studentId, scores: {} };
+        data.enrollments.push(e);
+      }
+      e.scores = { ...scores };
+      await save();
+      return { enrollment: copy(e), created };
+    },
+    // Takes the student out of the course (and deletes their scores in it)
+    async deleteEnrollment(courseCode, studentId) {
+      const index = data.enrollments.findIndex((x) => x.courseCode === courseCode && x.studentId === studentId);
+      if (index === -1) return false;
+      data.enrollments.splice(index, 1);
+      await save();
+      return true;
+    },
+
+    // ----- counts, used by the course/student lists -----
     async countEnrollments({ courseCode, studentId } = {}) {
       return data.enrollments.filter((e) => (!courseCode || e.courseCode === courseCode) && (!studentId || e.studentId === studentId)).length;
     },

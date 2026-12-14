@@ -1,4 +1,4 @@
-// Input checks for students and courses. Each function takes a request body and
+// Input checks for students, courses and scores. Each function takes a request body and
 // returns { errors, value }: a list of problems (empty = valid) and the cleaned-up
 // fields to store. partial = true for PATCH, where only the fields that were sent
 // are checked.
@@ -125,4 +125,28 @@ function course(body, partial = false) {
   return { errors, value };
 }
 
-module.exports = { student, course, DEFAULT_ASSESSMENTS, LIMITS };
+// Scores for one student in one course: { scores: { hw: 95, midterm: 88 } }.
+// Keys must be the course's assessment ids; a score is a number from 0 to 100,
+// or null to remove it. The result replaces all of the student's scores (PUT).
+function scores(body, assessmentList) {
+  const errors = [];
+  const value = {};
+  if (!isObject(body) || !isObject(body.scores)) {
+    return { errors: ['send { "scores": { "<assessment id>": <0-100> } }'], value };
+  }
+  const ids = new Set(assessmentList.map((a) => a.id));
+  for (const [id, score] of Object.entries(body.scores)) {
+    if (!ids.has(id)) {
+      errors.push(`${id} is not an assessment in this course (use: ${[...ids].join(', ')})`);
+    } else if (score === null) {
+      continue; // null = no score yet
+    } else if (typeof score !== 'number' || !Number.isFinite(score) || score < 0 || score > 100) {
+      errors.push(`${id} must be a number from 0 to 100 (or null for no score)`);
+    } else {
+      value[id] = Math.round(score * 100) / 100;
+    }
+  }
+  return { errors, value };
+}
+
+module.exports = { student, course, scores, DEFAULT_ASSESSMENTS, LIMITS };

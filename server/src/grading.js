@@ -70,4 +70,15 @@ function classStats(averages) {
   };
 }
 
-module.exports = { GRADE_SCALE, LETTERS, weightedAverage, letterGrade, studentResult, classStats };
+// A student's overall average across courses, weighted by credits
+// (a 3-credit course counts three times as much as a 1-credit one).
+// courses: [{ credits, average }]. Courses with nothing graded yet are left out.
+function overallAverage(courses) {
+  const graded = courses.filter((c) => typeof c.average === 'number');
+  const credits = graded.reduce((sum, c) => sum + c.credits, 0);
+  if (credits === 0) return { average: null, letter: null, credits: 0 };
+  const average = round1(graded.reduce((sum, c) => sum + c.average * c.credits, 0) / credits);
+  return { average, letter: letterGrade(average), credits };
+}
+
+module.exports = { GRADE_SCALE, LETTERS, weightedAverage, letterGrade, studentResult, classStats, overallAverage };
