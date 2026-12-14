@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useLoad } from '../hooks.js';
-import { CourseForm, Distribution, Errors, Letter, Loading, StatTile, fmt } from '../components.jsx';
+import { Avatar, CourseForm, Distribution, Errors, Icon, Letter, Loading, Meter, StatTile, WeightBar, colorOf, fmt, gradeClass, letterFor } from '../components.jsx';
 
 export default function CourseDetail() {
   const { code } = useParams();
@@ -61,31 +61,35 @@ export default function CourseDetail() {
   return (
     <>
       <BackLink />
-      <div className="page-head">
-        <div>
-          <h1><span className="course-code">{course.code}</span> {course.name}</h1>
-          <p className="muted">
-            {course.credits} credit{course.credits === 1 ? '' : 's'} ·{' '}
-            {course.assessments.map((a) => `${a.name} ${a.weight}%`).join(' · ')}
-          </p>
+      <header className="hero">
+        <div className="hero-text">
+          <div className="hero-tags">
+            <span className="code-chip">{course.code}</span>
+            <span className="pill">{course.credits} credit{course.credits === 1 ? '' : 's'}</span>
+            <span className="pill">{rows.length} student{rows.length === 1 ? '' : 's'}</span>
+          </div>
+          <h1 className="hero-title">{course.name}</h1>
+          <div className="head-weights"><WeightBar assessments={course.assessments} /></div>
         </div>
         {!editing && (
           <div className="actions">
-            <button className="secondary" onClick={() => setEditing(true)}>Edit course</button>
-            <button className="danger" onClick={deleteCourse}>Delete</button>
+            <button className="secondary" onClick={() => setEditing(true)}><Icon name="edit" /> Edit course</button>
+            <button className="danger" onClick={deleteCourse}><Icon name="trash" /> Delete</button>
           </div>
         )}
-      </div>
+      </header>
 
       {editing && <CourseForm initial={course} submitLabel="Save changes" onSubmit={saveCourse} onCancel={() => setEditing(false)} />}
       <Errors error={error} />
 
       <section className="stats">
         <div className="tiles">
-          <StatTile label="Class average" value={fmt(stats.average)} note={stats.average === null ? 'nothing graded yet' : <Letter letter={letterFor(stats.average)} />} />
-          <StatTile label="Highest" value={fmt(stats.highest)} />
-          <StatTile label="Lowest" value={fmt(stats.lowest)} />
-          <StatTile label="Graded" value={`${stats.graded} / ${stats.students}`} note="students with a score" />
+          <StatTile hero tone={gradeClass(stats.average === null ? null : letterFor(stats.average))} icon="chart" label="Class average"
+            value={<>{fmt(stats.average)} {stats.average !== null && <Letter letter={letterFor(stats.average)} />}</>}
+            note={stats.average === null ? 'nothing graded yet' : `across ${stats.graded} student${stats.graded === 1 ? '' : 's'}`} />
+          <StatTile tone="emerald" icon="trophy" label="Highest" value={fmt(stats.highest)} />
+          <StatTile tone="rose" icon="down" label="Lowest" value={fmt(stats.lowest)} />
+          <StatTile tone="purple" icon="users" label="Graded" value={`${stats.graded} / ${stats.students}`} note="students with a score" />
         </div>
         <Distribution distribution={stats.distribution} rows={rows} />
       </section>
@@ -95,23 +99,26 @@ export default function CourseDetail() {
           <h2>Grades</h2>
           <AddStudent students={notEnrolled} onAdd={enroll} />
         </div>
-        <p className="muted small">
+        <p className="hint">
           Type a score from 0 to 100 and press Save. Leave a box empty if there's no score yet: the average only counts graded work.
         </p>
         {rows.length === 0 ? (
-          <p className="muted">No students in this course yet.</p>
+          <div className="empty"><Icon name="users" size={28} /><p>No students in this course yet. Add one with the menu above.</p></div>
         ) : (
           <div className="table-wrap">
             <table className="grades">
               <thead>
                 <tr>
                   <th scope="col">Student</th>
-                  {course.assessments.map((a) => (
-                    <th scope="col" key={a.id} className="num">{a.name}<div className="muted small">{a.weight}%</div></th>
+                  {course.assessments.map((a, i) => (
+                    <th scope="col" key={a.id} className="num">
+                      <span className="th-assessment"><span className="swatch" style={{ background: colorOf(i) }} aria-hidden="true" />{a.name}</span>
+                      <div className="muted small">{a.weight}%</div>
+                    </th>
                   ))}
                   <th scope="col" className="num">Average</th>
                   <th scope="col">Letter</th>
-                  <th scope="col" className="num">Graded</th>
+                  <th scope="col">Graded</th>
                   <th scope="col"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
@@ -129,10 +136,8 @@ export default function CourseDetail() {
 }
 
 function BackLink() {
-  return <Link to="/" className="back">← All courses</Link>;
+  return <Link to="/" className="back"><Icon name="back" /> All courses</Link>;
 }
-
-const letterFor = (avg) => (avg >= 90 ? 'A' : avg >= 80 ? 'B' : avg >= 70 ? 'C' : avg >= 60 ? 'D' : 'F');
 
 // One student's row. Scores are edited locally and sent with PUT when Save is pressed.
 function GradeRow({ course, row, onSaved, onRemove }) {
@@ -162,10 +167,15 @@ function GradeRow({ course, row, onSaved, onRemove }) {
 
   return (
     <>
-      <tr className={dirty ? 'dirty' : undefined}>
+      <tr className={`${gradeClass(row.letter)}${dirty ? ' dirty' : ''}`}>
         <th scope="row">
-          <Link to={`/students/${row.studentId}`}>{row.name}</Link>
-          <div className="muted small">{row.studentId}</div>
+          <div className="person">
+            <Avatar name={row.name} />
+            <div>
+              <Link to={`/students/${row.studentId}`}>{row.name}</Link>
+              <div className="muted small">{row.studentId}</div>
+            </div>
+          </div>
         </th>
         {course.assessments.map((a) => (
           <td key={a.id} className="num">
@@ -181,10 +191,10 @@ function GradeRow({ course, row, onSaved, onRemove }) {
         ))}
         <td className="num strong">{fmt(row.average)}</td>
         <td><Letter letter={row.letter} /></td>
-        <td className="num muted">{row.gradedWeight}%</td>
+        <td className="graded-cell"><Meter value={row.gradedWeight} /><span className="muted small">{row.gradedWeight}%</span></td>
         <td className="row-actions">
-          {dirty && <button onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>}
-          <button className="icon-button" aria-label={`Remove ${row.name} from ${course.code}`} onClick={onRemove}>✕</button>
+          {dirty && <button className="small" onClick={save} disabled={busy}><Icon name="check" /> {busy ? 'Saving…' : 'Save'}</button>}
+          <button className="icon-button" aria-label={`Remove ${row.name} from ${course.code}`} onClick={onRemove}><Icon name="trash" /></button>
         </td>
       </tr>
       {error && (
@@ -205,7 +215,7 @@ function AddStudent({ students, onAdd }) {
         <option value="">Add a student…</option>
         {students.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.id})</option>)}
       </select>
-      <button type="submit" disabled={!choice}>Add</button>
+      <button type="submit" disabled={!choice}><Icon name="plus" /> Add</button>
     </form>
   );
 }

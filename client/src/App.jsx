@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { HashRouter, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { api, API_URL } from './api.js';
-import { ServerStatus } from './components.jsx';
+import { Icon, ServerStatus } from './components.jsx';
 import Courses from './pages/Courses.jsx';
 import CourseDetail from './pages/CourseDetail.jsx';
 import Students from './pages/Students.jsx';
@@ -27,11 +27,12 @@ function Layout() {
       <header className="site-header">
         <div className="wrap header-inner">
           <NavLink to="/" className="brand">
-            <span className="brand-mark" aria-hidden="true">A</span> GradeTracker
+            <span className="brand-mark" aria-hidden="true">A</span>
+            <span className="brand-name">GradeTracker</span>
           </NavLink>
           <nav aria-label="Main">
-            <NavLink to="/" end className={() => (location.pathname === '/' || location.pathname.startsWith('/courses') ? 'active' : undefined)}>Courses</NavLink>
-            <NavLink to="/students">Students</NavLink>
+            <NavLink to="/" end className={() => (location.pathname === '/' || location.pathname.startsWith('/courses') ? 'active' : undefined)}><Icon name="book" /> Courses</NavLink>
+            <NavLink to="/students"><Icon name="users" /> Students</NavLink>
           </nav>
         </div>
       </header>
@@ -78,7 +79,7 @@ function Footer({ onReset }) {
           <a href={`${API_URL}/api/health`} target="_blank" rel="noreferrer">API health</a> ·{' '}
           <a href="https://github.com/kahlen2008/gradetracker" target="_blank" rel="noreferrer">Source</a>
         </span>
-        <button className="secondary small" onClick={reset} disabled={busy}>{busy ? 'Resetting…' : 'Reset demo data'}</button>
+        <button className="secondary small" onClick={reset} disabled={busy}><Icon name="refresh" size={14} /> {busy ? 'Resetting…' : 'Reset demo data'}</button>
       </div>
     </footer>
   );

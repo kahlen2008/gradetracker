@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useLoad } from '../hooks.js';
-import { Errors, Letter, Loading, StatTile, fmt } from '../components.jsx';
+import { Avatar, Errors, Icon, Letter, Loading, Meter, StatTile, fmt, gradeClass } from '../components.jsx';
 
 export default function StudentDetail() {
   const { id } = useParams();
@@ -30,31 +30,38 @@ export default function StudentDetail() {
   return (
     <>
       <BackLink />
-      <div className="page-head">
-        <div>
-          <h1>{student.name}</h1>
-          <p className="muted">{student.id}{student.email && ` · ${student.email}`}</p>
+      <header className="hero">
+        <div className="person person-lg">
+          <Avatar name={student.name} size="lg" />
+          <div className="hero-text">
+            <div className="hero-tags">
+              <span className="pill pill-purple">Report card</span>
+              <span className="code-chip">{student.id}</span>
+            </div>
+            <h1 className="hero-title">{student.name}</h1>
+            <p className="hero-desc">{student.email || 'No email'}</p>
+          </div>
         </div>
         {!editing && (
           <div className="actions">
-            <button className="secondary" onClick={() => setEditing(true)}>Edit</button>
-            <button className="danger" onClick={remove}>Delete</button>
+            <button className="secondary" onClick={() => setEditing(true)}><Icon name="edit" /> Edit</button>
+            <button className="danger" onClick={remove}><Icon name="trash" /> Delete</button>
           </div>
         )}
-      </div>
+      </header>
 
       {editing && <EditStudent student={student} onDone={() => { setEditing(false); card.reload(); }} onCancel={() => setEditing(false)} />}
       <Errors error={error} />
 
       <div className="tiles">
-        <StatTile label="Overall average" value={fmt(overall.average)} note={overall.letter ? <Letter letter={overall.letter} /> : 'nothing graded yet'} />
-        <StatTile label="Courses" value={courses.length} />
-        <StatTile label="Credits counted" value={overall.credits} note="courses with a score" />
+        <StatTile hero tone={gradeClass(overall.letter)} icon="chart" label="Overall average" value={<>{fmt(overall.average)} {overall.letter && <Letter letter={overall.letter} />}</>} note={overall.letter ? 'weighted by credits' : 'nothing graded yet'} />
+        <StatTile tone="blue" icon="book" label="Courses" value={courses.length} />
+        <StatTile tone="purple" icon="layers" label="Credits counted" value={overall.credits} note="courses with a score" />
       </div>
 
       <h2>Report card</h2>
       {courses.length === 0 ? (
-        <p className="muted">Not in any course yet. Add them from a course page.</p>
+        <div className="empty"><Icon name="book" size={28} /><p>Not in any course yet. Add them from a course page.</p></div>
       ) : (
         <div className="table-wrap">
           <table>
@@ -65,15 +72,15 @@ export default function StudentDetail() {
                 <th scope="col">Scores</th>
                 <th scope="col" className="num">Average</th>
                 <th scope="col">Letter</th>
-                <th scope="col" className="num">Graded</th>
+                <th scope="col">Graded</th>
               </tr>
             </thead>
             <tbody>
               {courses.map((c) => (
-                <tr key={c.code}>
+                <tr key={c.code} className={gradeClass(c.letter)}>
                   <th scope="row">
-                    <Link to={`/courses/${c.code}`}>{c.code}</Link>
-                    <div className="muted small">{c.name}</div>
+                    <Link to={`/courses/${c.code}`} className="code-chip">{c.code}</Link>
+                    <div className="small course-row-name">{c.name}</div>
                   </th>
                   <td className="num">{c.credits}</td>
                   <td className="small">
@@ -83,7 +90,7 @@ export default function StudentDetail() {
                   </td>
                   <td className="num strong">{fmt(c.average)}</td>
                   <td><Letter letter={c.letter} /></td>
-                  <td className="num muted">{c.gradedWeight}%</td>
+                  <td className="graded-cell"><Meter value={c.gradedWeight} /><span className="muted small">{c.gradedWeight}%</span></td>
                 </tr>
               ))}
             </tbody>
@@ -98,7 +105,7 @@ export default function StudentDetail() {
 }
 
 function BackLink() {
-  return <Link to="/students" className="back">← All students</Link>;
+  return <Link to="/students" className="back"><Icon name="back" /> All students</Link>;
 }
 
 function EditStudent({ student, onDone, onCancel }) {
@@ -122,6 +129,7 @@ function EditStudent({ student, onDone, onCancel }) {
 
   return (
     <form className="card form" onSubmit={submit}>
+      <h2 className="form-title">Edit student</h2>
       <div className="form-row">
         <label className="grow">
           Name

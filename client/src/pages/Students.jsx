@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { useLoad } from '../hooks.js';
-import { Errors, Loading } from '../components.jsx';
+import { Avatar, Errors, Icon, Loading } from '../components.jsx';
 
 export default function Students() {
   const [search, setSearch] = useState('');
@@ -22,24 +22,30 @@ export default function Students() {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1>Students</h1>
-          <p className="muted">Open a student to see their report card.</p>
+      <header className="hero">
+        <div className="hero-text">
+          <span className="pill pill-purple">People</span>
+          <h1 className="hero-title">Students</h1>
+          <p className="hero-desc">Everyone in the tracker. Open a student to see their report card across all of their courses.</p>
         </div>
-        {!adding && <button onClick={() => setAdding(true)}>+ Add student</button>}
-      </div>
+        {!adding && <button className="btn-glow" onClick={() => setAdding(true)}><Icon name="plus" /> Add student</button>}
+      </header>
 
       {adding && <StudentForm onCancel={() => setAdding(false)} />}
 
-      <input
-        className="search"
-        type="search"
-        placeholder="Search by name, id or email"
-        aria-label="Search students"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
+      <div className="toolbar">
+        <label className="search">
+          <Icon name="search" />
+          <input
+            type="search"
+            placeholder="Search by name, id or email"
+            aria-label="Search students"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </label>
+        {students && <span className="count-chip">{students.length} student{students.length === 1 ? '' : 's'}</span>}
+      </div>
 
       {loading && !students && <Loading what="Loading students" />}
       <Errors error={error} />
@@ -50,8 +56,7 @@ export default function Students() {
           <table>
             <thead>
               <tr>
-                <th scope="col">ID</th>
-                <th scope="col">Name</th>
+                <th scope="col">Student</th>
                 <th scope="col">Email</th>
                 <th scope="col" className="num">Courses</th>
               </tr>
@@ -59,10 +64,17 @@ export default function Students() {
             <tbody>
               {students.map((s) => (
                 <tr key={s.id}>
-                  <td className="muted">{s.id}</td>
-                  <th scope="row"><Link to={`/students/${s.id}`}>{s.name}</Link></th>
+                  <th scope="row">
+                    <div className="person">
+                      <Avatar name={s.name} />
+                      <div>
+                        <Link to={`/students/${s.id}`}>{s.name}</Link>
+                        <div className="muted small">{s.id}</div>
+                      </div>
+                    </div>
+                  </th>
                   <td className="muted">{s.email || '–'}</td>
-                  <td className="num">{s.courses}</td>
+                  <td className="num"><span className="count-chip">{s.courses}</span></td>
                 </tr>
               ))}
             </tbody>
@@ -95,6 +107,7 @@ function StudentForm({ onCancel }) {
 
   return (
     <form className="card form" onSubmit={submit}>
+      <h2 className="form-title">New student</h2>
       <div className="form-row">
         <label className="grow">
           Name
