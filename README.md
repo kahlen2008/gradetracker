@@ -16,8 +16,21 @@ npm run dev            # restarts on every save; or: npm start
 npm test               # unit tests for the grade maths + API tests
 ```
 
-The API runs on `http://localhost:3000`. On first start it creates `server/data/data.json`
-from the sample data in `server/data/seed.json`. `POST /api/reset` puts the sample data back.
+The API runs on `http://localhost:3000`. `POST /api/reset` puts the sample data back.
+
+## Where the data is stored
+
+- **Neon Postgres** when `DATABASE_URL` is set. This is what the live server uses, because
+  Render's free plan doesn't keep files between restarts. Running `neon init` in the repo root
+  links the Neon project and writes `DATABASE_URL` to `.env.local` (not committed); the server
+  reads it from there. On first start it creates the `students`, `courses` and `enrollments`
+  tables and fills them with the sample data from `server/data/seed.json`.
+- **A JSON file** (`server/data/data.json`) when `DATABASE_URL` is not set, for working offline.
+  It is created from the same sample data.
+
+Both are in `server/src/` (`store-pg.js` and `store.js`) and have the same functions, so the
+routes don't change. `npm test` runs the API tests against both; the Postgres run uses a
+temporary schema that is dropped afterwards, so it never touches the real tables.
 
 ## How grades work
 
@@ -52,4 +65,5 @@ Errors come back as JSON with the right status code: `400` (with a list of `erro
 |---|---|---|
 | `PORT` | `3000` | Port to listen on (Render sets it) |
 | `ALLOWED_ORIGINS` | `http://localhost:5173` | Comma-separated websites allowed to call the API from a browser |
-| `DATA_FILE` | `server/data/data.json` | Where the JSON data is stored |
+| `DATABASE_URL` | (none) | Neon Postgres connection string. When set, data is stored in Postgres |
+| `DATA_FILE` | `server/data/data.json` | Where the JSON data is stored when `DATABASE_URL` is not set |

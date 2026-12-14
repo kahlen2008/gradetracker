@@ -4,3 +4,4 @@ node_modules/
 # The JSON data file is created at runtime from server/data/seed.json
 server/data/data.json
 server/data/data.json.tmp
+.neon

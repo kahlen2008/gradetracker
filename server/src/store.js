@@ -1,6 +1,6 @@
 // Storage: every read and write of the app's data goes through these functions.
-// This version keeps the data in a JSON file. A Postgres version (for the live
-// server) will have the same functions, so the routes won't need to change.
+// This version keeps the data in a JSON file (for working offline). store-pg.js is
+// the Postgres version used with Neon: same functions, so the routes don't change.
 //
 // All functions are async, like a database would be. They return copies, so
 // a route can't change the stored data by accident.
@@ -140,6 +140,13 @@ async function createJsonStore(file) {
     async reset() {
       data = await loadSeed();
       await save();
+    },
+    // All the data at once (used by the tests)
+    async snapshot() {
+      return copy({ students: data.students, courses: data.courses, enrollments: data.enrollments });
+    },
+    async close() {
+      await queue;
     },
   };
 }
